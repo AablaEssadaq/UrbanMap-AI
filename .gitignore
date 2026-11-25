@@ -1,0 +1,70 @@
+
+# --- Python & Environnements virtuels ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+*-checkpoint.ipynb
+
+# --- Données brutes volumineuses & Archives (Non redistribuées selon consignes) ---
+urbanmap_data/
+*.tar.gz
+*.tar
+*.zip
+*.rar
+data/raw/
+datasets/
+
+# --- Checkpoints & Poids de modèles lourds ---
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.onnx
+models_weights/
+
+# --- Logs, métriques & Profiling ---
+logs/
+*.log
+runs/
+wandb/
+.tensorboard/
+
+# --- Fichiers système & IDE ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

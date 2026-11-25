@@ -1,0 +1,50 @@
+{
+  "dataset": "Maps (depot Pix2Pix)",
+  "direction": "AtoB (photo a gauche, plan a droite)",
+  "taille_image": [
+    1200,
+    600
+  ],
+  "partitions": {
+    "seed": 42,
+    "val_fraction": 0.1,
+    "train": 987,
+    "val": 109,
+    "test": 1098
+  },
+  "doublons": {
+    "methode": "phash sur la photo",
+    "seuil_distance": 4,
+    "paires_proches": [
+      [
+        "180.jpg",
+        "433.jpg"
+      ]
+    ]
+  },
+  "masques_hsv": {
+    "blanc": {
+      "s_max": 25,
+      "v_min": 250
+    },
+    "couleur": {
+      "h_min": 10,
+      "h_max": 30,
+      "s_min": 90,
+      "v_min": 180
+    },
+    "fermeture": [
+      5,
+      5
+    ],
+    "ouverture": [
+      3,
+      3
+    ]
+  },
+  "annotation": {
+    "seed_tuiles": 7,
+    "nombre_tuiles": 30,
+    "source": "partition val"
+  }
+}
