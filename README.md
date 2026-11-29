@@ -62,10 +62,6 @@ UrbanMap-AI/
 │   │   └── prepare_data.py            # Partitions, masques HSV, squelettes, tuiles à annoter, précision
 │   ├── models/
 │   │   ├── baseline_classique.py      # Méthode simple sans apprentissage (OpenCV)
-│   │   ├── pix2pix_model.py           # Implémentation du Pix2Pix standard (Modèle A)
-│   │   └── losses.py                  # Fonctions de perte (L1, Sobel L_edge, clDice)
-│   └── eval/
-│       └── metrics.py                 # Calcul d'IoU, F1, composantes connexes, ruptures
 │
 ├── generated_data/                    # Dossier des données produites (Livrable officiel)
 │   ├── approche_classique/            # Sorties de la méthode sans IA (masques & squelettes)
