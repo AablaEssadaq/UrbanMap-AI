@@ -68,3 +68,8 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+urbanmap_masks/
+urbanmap_skeletons/
+annotation_30/
+maps/
