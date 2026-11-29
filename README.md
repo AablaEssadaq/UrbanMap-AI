@@ -8,22 +8,24 @@
 
 ## 👥 Équipe de Projet & Contributions
 
-| Membre | Rôle & Responsabilités | Livrables Principaux |
-| :--- | :--- | :--- |
-| **Ajabboune Rihab** | *Données & Masques* | Partitions étanches, seuillage HSV, validation 30 tuiles, squelettes de référence |
-| **Essadaq Aabla** | *Modèle A, Baseline & Git* | Méthode simple OpenCV, entraînement Modèle A (Pix2Pix standard), gestion du dépôt |
-| **El montassir Fatima**| *Modèle B & Évaluation* | Perte de contours Sobel $\mathcal{L}_{edge}$, métriques topologiques (IoU, F1, ruptures) |
-| **Bouchtioui Aya** | *Modèle C & Synthèse* | Perte de continuité $\mathcal{L}_{cont}$ (clDice), figures/schémas, données générées |
+| Membre                  | Rôle & Responsabilités     | Livrables Principaux                                                                     |
+| :---------------------- | :------------------------- | :--------------------------------------------------------------------------------------- |
+| **Ajabboune Rihab**     | _Données & Masques_        | Partitions étanches, seuillage HSV, validation 30 tuiles, squelettes de référence        |
+| **Essadaq Aabla**       | _Modèle A, Baseline & Git_ | Méthode simple OpenCV, entraînement Modèle A (Pix2Pix standard), gestion du dépôt        |
+| **El montassir Fatima** | _Modèle B & Évaluation_    | Perte de contours Sobel $\mathcal{L}_{edge}$, métriques topologiques (IoU, F1, ruptures) |
+| **Bouchtioui Aya**      | _Modèle C & Synthèse_      | Perte de continuité $\mathcal{L}_{cont}$ (clDice), figures/schémas, données générées     |
 
 ---
 
 ## 📌 Problématique & Objectifs
 
 La traduction d'images aériennes en cartes stylisées via les réseaux antagonistes génératifs (GANs) produit souvent des résultats visuellement flatteurs, mais topologiquement défaillants pour les systèmes de guidage (GPS) :
+
 1. **Ruptures de voies :** coupures de quelques pixels isolant des quartiers entiers.
 2. **Hallucinations :** création de fausses routes inexistantes sur le terrain.
 
 ### Objectif scientifique
+
 Concevoir, entraîner depuis zéro et comparer **4 approches complémentaires** afin d'extraire un réseau routier cohérent, continu et sans routes inventées :
 
 ![Schéma des 4 approches scientifiques](public/schema_approches.png)
@@ -47,11 +49,12 @@ UrbanMap-AI/
 ├── splits/                            # Listes officielles des partitions (listes versionnées)
 │   ├── train.txt                      # 987 paires d'entraînement
 │   ├── val.txt                        # 109 paires de validation interne (10 % du train)
-│   └── test.txt                       # 1 098 paires de test (val officiel de Pix2Pix)
+│   ├── test.txt                       # 1 098 paires de test (val officiel de Pix2Pix)
+│   └── liste_30_tuiles.txt            # 30 tuiles de la validation annotées à la main (1 nom par ligne)
 │
 ├── src/                               # Code source du projet
 │   ├── data/
-│   │   └── prepare_data.py            # Script de partitionnement et de masquage HSV
+│   │   └── prepare_data.py            # Partitions, masques HSV, squelettes, tuiles à annoter, précision
 │   ├── models/
 │   │   ├── baseline_classique.py      # Méthode simple sans apprentissage (OpenCV)
 │   │   ├── pix2pix_model.py           # Implémentation du Pix2Pix standard (Modèle A)
@@ -75,19 +78,20 @@ UrbanMap-AI/
 
 ## 📊 Données & Métrologie Préalable
 
-* **Jeu de données :** *Maps* (UC Berkeley / dépôt Pix2Pix), composé de paires aériennes $\leftrightarrow$ cartes en $1200 \times 600$ (redimensionnées à $256 \times 256$).
-* **Éthique des données :** Conformément aux consignes officielles du projet, les images sources ne sont pas redistribuées dans ce dépôt en raison de leur licence d'origine. Seules les listes de hachage et partitions (`splits/`) sont versionnées.
-* **Validation du filtre de mesure HSV (30 tuiles annotées) :**  
+- **Jeu de données :** _Maps_ (UC Berkeley / dépôt Pix2Pix), composé de paires aériennes $\leftrightarrow$ cartes en $1200 \times 600$ (redimensionnées à $256 \times 256$).
+- **Éthique des données :** Conformément aux consignes officielles du projet, les images sources ne sont pas redistribuées dans ce dépôt en raison de leur licence d'origine. Seules les listes de noms de fichiers (`splits/`) sont versionnées.
+- **Validation du filtre de mesure HSV (30 tuiles annotées) :**  
   Avant toute génération, le filtre automatique HSV a été rigoureusement étalonné sur un échantillon de 30 tuiles annotées à la main dans la validation :
-  * **Précision moyenne :** **98,1 %** (quasi-absence de faux positifs).
-  * **Rappel moyen :** **91,8 %** (limite documentée sur voies secondaires grisâtres $V < 250$).
-  * **F1-score moyen :** **93,5 %**.
-
+  - **Précision moyenne :** **98,1 %** (quasi-absence de faux positifs).
+  - **Rappel moyen :** **91,8 %** (limite documentée sur voies secondaires grisâtres $V < 250$).
+  - **F1-score moyen :** **93,5 %**.
+- **Reproductibilité des 30 tuiles :** pour retrouver exactement les mêmes tuiles annotées, copier `splits/liste_30_tuiles.txt` dans le dossier de sortie `annotation_30/` avant de lancer `python src/data/prepare_data.py tiles ...`.
 ---
 
 ## 🛠️ Installation & Démarrage
 
 ### 1. Cloner le dépôt et installer les dépendances
+
 ```bash
 git clone https://github.com/AablaEssadaq/UrbanMap-AI.git
 cd UrbanMap-AI
@@ -95,10 +99,12 @@ pip install -r requirements.txt
 ```
 
 ### 2. Récupérer et placer les données (`urbanmap_data`)
-Conformément aux règles du projet, les images sources volumineuses (241 Mo) ne sont pas hébergées directement sur GitHub. 
+
+Conformément aux règles du projet, les images sources volumineuses (241 Mo) ne sont pas hébergées directement sur GitHub.
 
 Avant de lancer les scripts, vous devez placer le dossier des données à la racine du dépôt :
-1. Téléchargez l'archive des données préparées (`urbanmap_data.zip`) depuis le [Google Drive partagé du projet](https://drive.google.com/drive/folders/1xwm-xrbdOSVLGvBjvzmN62hiyONfbvsQ?usp=drive_link) *(ou reconstituez-le via le script `src/data/prepare_data.py` depuis l'archive officielle Maps Pix2Pix)*.
+
+1. Téléchargez l'archive des données préparées (`urbanmap_data.zip`) depuis le [Google Drive partagé du projet](https://drive.google.com/drive/folders/1xwm-xrbdOSVLGvBjvzmN62hiyONfbvsQ?usp=drive_link) _(ou reconstituez-le via le script `src/data/prepare_data.py` depuis l'archive officielle Maps Pix2Pix)_.
 2. Extrayez l'archive à la racine du projet `UrbanMap-AI/` de manière à obtenir l'arborescence suivante :
    ```text
    UrbanMap-AI/
@@ -110,6 +116,7 @@ Avant de lancer les scripts, vous devez placer le dossier des données à la rac
    ```
 
 ### 3. Exécuter la Baseline Classique (OpenCV)
+
 ```bash
 # Sur une seule image (pour tester et visualiser) :
 python src/models/baseline_classique.py --image "urbanmap_data/test/5.jpg" --save_vis "visu_5.png"
@@ -122,5 +129,5 @@ python src/models/baseline_classique.py --input_dir "urbanmap_data/test" --outpu
 
 ## 📜 Déclarations d'Intégrité Académique
 
-* **Code existant repris :** L'architecture U-Net / PatchGAN de départ provient du dépôt officiel de Jun-Yan Zhu (*pytorch-CycleGAN-and-pix2pix*, licence BSD).
-* **Assistance IA :** Conformément au règlement de projet, l'assistance d'outils d'IA générative (Claude / ChatGPT / Antigravity) a été utilisée pour l'aide à la conception architecturale, la structuration du code et la relecture de la documentation. Toute la logique d'adaptation et d'expérimentation reste la contribution propre du groupe.
+- **Code existant repris :** L'architecture U-Net / PatchGAN de départ provient du dépôt officiel de Jun-Yan Zhu (_pytorch-CycleGAN-and-pix2pix_, licence BSD).
+- **Assistance IA :** Conformément au règlement de projet, l'assistance d'outils d'IA générative (Claude / ChatGPT / Antigravity) a été utilisée pour l'aide à la conception architecturale, la structuration du code et la relecture de la documentation. Toute la logique d'adaptation et d'expérimentation reste la contribution propre du groupe.
