@@ -47,8 +47,9 @@ UrbanMap-AI/
 │   └── schema_approches.png           # Diagramme d'ensemble des 4 approches
 │
 ├── notebooks/                         # Notebooks Jupyter exploratoires et interactifs
-│   ├── 01_exploration_baseline.ipynb  # Décomposition pas à pas de la méthode classique
-│   └── 02_entrainement_modele_a_kaggle.ipynb # Entraînement Modèle A (Pix2Pix standard) sur GPU Kaggle
+│   ├── UrbanMap_P1_Preparation_Donnees.ipynb # Préparation des données, masquage HSV & métrologie (Rihab)
+│   ├── 02_exploration_baseline.ipynb  # Décomposition pas à pas de la méthode classique (Aabla)
+│   └── 02-entrainement-modele-a-kaggle.ipynb # Entraînement Modèle A (Pix2Pix standard) sur GPU Kaggle (Aabla)
 │
 ├── splits/                            # Listes officielles des partitions (listes versionnées)
 │   ├── train.txt                      # 987 paires d'entraînement
@@ -73,6 +74,7 @@ UrbanMap-AI/
 │   │   └── README.md                  # Documentation et analyse critique de la baseline
 │   ├── modele_a/                      # Sorties du Modèle A (Pix2Pix standard)
 │   │   ├── cartes/                    # 1 098 cartes de test synthétisées (256x256)
+│   │   ├── loss_log.txt               # Journal complet de convergence de l'entraînement
 │   │   └── README.md                  # Documentation et traçabilité du Modèle A
 │   ├── modele_b/                      # Sorties du Modèle B (+ perte contours)
 │   └── modele_c/                      # Sorties du Modèle C (+ perte continuité)
@@ -110,7 +112,7 @@ Conformément aux règles du projet, les images sources volumineuses (241 Mo) ne
 
 Avant de lancer les scripts, vous devez placer le dossier des données à la racine du dépôt :
 
-1. Téléchargez l'archive des données préparées (`urbanmap_data.zip`) depuis le [Google Drive partagé du projet](https://drive.google.com/drive/folders/1xwm-xrbdOSVLGvBjvzmN62hiyONfbvsQ?usp=drive_link) _(ou reconstituez-le via le script `src/data/prepare_data.py` depuis l'archive officielle Maps Pix2Pix)_.
+1. Téléchargez l'archive des données préparées (`urbanmap_data.zip`) depuis le [Google Drive partagé du projet](https://drive.google.com/drive/folders/1xwm-xrbdOSVLGvBjvzmN62hiyONfbvsQ?usp=sharing) _(ou reconstituez-le via le script `src/data/prepare_data.py` depuis l'archive officielle Maps Pix2Pix)_.
 2. Extrayez l'archive à la racine du projet `UrbanMap-AI/` de manière à obtenir l'arborescence suivante :
    ```text
    UrbanMap-AI/
@@ -133,7 +135,7 @@ python src/models/baseline_classique.py --input_dir "urbanmap_data/test" --outpu
 
 ### 4. Entraîner le Modèle A (Pix2Pix standard depuis zéro)
 L'entraînement sur GPU cloud (Kaggle P100 / T4) s'effectue directement via le notebook :
-* `notebooks/02_entrainement_modele_a_kaggle.ipynb` : Clône le code officiel de Jun-Yan Zhu, gère l'entraînement 200 époques (`--model pix2pix --direction AtoB --netG unet_256 --norm batch`), l'inférence sur les 1 098 images de test et l'archivage automatique des poids.
+* `notebooks/02-entrainement-modele-a-kaggle.ipynb` : Clône le code officiel de Jun-Yan Zhu, gère l'entraînement 200 époques (`--model pix2pix --direction AtoB --netG unet_256 --norm batch`), l'inférence sur les 1 098 images de test et l'archivage automatique des poids.
 
 ---
 
