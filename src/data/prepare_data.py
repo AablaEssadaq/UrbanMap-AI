@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-prepare_data.py : preparation des donnees du projet UrbanMap Gen (Personne 1).
+prepare_data.py : preparation des donnees du projet UrbanMap Gen (Rihab Ajabboune).
 
 Ce script reprend, dans l'ordre, ce qui a ete fait dans le notebook
 UrbanMap_P1_Preparation_Donnees.ipynb :
