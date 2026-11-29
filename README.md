@@ -44,6 +44,10 @@ UrbanMap-AI/
 ├── public/                            # Médias, schémas et illustrations du README
 │   └── schema_approches.png           # Diagramme d'ensemble des 4 approches
 │
+├── notebooks/                         # Notebooks Jupyter exploratoires et interactifs
+│   ├── 01_exploration_baseline.ipynb  # Décomposition pas à pas de la méthode classique
+│   └── 02_entrainement_modele_a_kaggle.ipynb # Entraînement Modèle A (Pix2Pix standard) sur GPU Kaggle
+│
 ├── splits/                            # Listes officielles des partitions (listes versionnées)
 │   ├── train.txt                      # 987 paires d'entraînement
 │   ├── val.txt                        # 109 paires de validation interne (10 % du train)
@@ -65,6 +69,8 @@ UrbanMap-AI/
 │   │   ├── squelettes/                # 1 098 squelettes test correspondants
 │   │   └── README.md                  # Documentation et analyse critique de la baseline
 │   ├── modele_a/                      # Sorties du Modèle A (Pix2Pix standard)
+│   │   ├── cartes/                    # 1 098 cartes de test synthétisées (256x256)
+│   │   └── README.md                  # Documentation et traçabilité du Modèle A
 │   ├── modele_b/                      # Sorties du Modèle B (+ perte contours)
 │   └── modele_c/                      # Sorties du Modèle C (+ perte continuité)
 │
@@ -117,6 +123,10 @@ python src/models/baseline_classique.py --image "urbanmap_data/test/5.jpg" --sav
 # Sur l'ensemble du jeu de test (génère les 1 098 masques et squelettes) :
 python src/models/baseline_classique.py --input_dir "urbanmap_data/test" --output_dir "generated_data/approche_classique"
 ```
+
+### 4. Entraîner le Modèle A (Pix2Pix standard depuis zéro)
+L'entraînement sur GPU cloud (Kaggle P100 / T4) s'effectue directement via le notebook :
+* `notebooks/02_entrainement_modele_a_kaggle.ipynb` : Clône le code officiel de Jun-Yan Zhu, gère l'entraînement 200 époques (`--model pix2pix --direction AtoB --netG unet_256 --norm batch`), l'inférence sur les 1 098 images de test et l'archivage automatique des poids.
 
 ---
 
