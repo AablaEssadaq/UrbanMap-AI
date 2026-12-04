@@ -1,0 +1,8 @@
+﻿road_type,Fatal,Serious,Slight,total,pct_graves,rare
+Chaussée unique,1.33,18.58,80.09,1468899,19.91,False
+Chaussées séparées,1.75,15.74,82.52,293674,17.49,False
+Sens unique,0.53,15.01,84.46,43550,15.54,False
+Bretelle,0.9,13.16,85.94,25879,14.06,False
+Rond-point,0.35,12.31,87.34,128922,12.66,False
+Inconnu,0.31,9.45,90.25,27346,9.76,False
+Manquant,0.0,0.0,100.0,1,0.0,True
