@@ -1,50 +1,175 @@
 {
-  "dataset": "Maps (depot Pix2Pix)",
-  "direction": "AtoB (photo a gauche, plan a droite)",
-  "taille_image": [
-    1200,
-    600
-  ],
-  "partitions": {
-    "seed": 42,
-    "val_fraction": 0.1,
-    "train": 987,
-    "val": 109,
-    "test": 1098
-  },
-  "doublons": {
-    "methode": "phash sur la photo",
-    "seuil_distance": 4,
-    "paires_proches": [
-      [
-        "180.jpg",
-        "433.jpg"
-      ]
-    ]
-  },
-  "masques_hsv": {
-    "blanc": {
-      "s_max": 25,
-      "v_min": 250
-    },
-    "couleur": {
-      "h_min": 10,
-      "h_max": 30,
-      "s_min": 90,
-      "v_min": 180
-    },
-    "fermeture": [
-      5,
-      5
-    ],
-    "ouverture": [
-      3,
-      3
-    ]
-  },
-  "annotation": {
-    "seed_tuiles": 7,
-    "nombre_tuiles": 30,
-    "source": "partition val"
-  }
+    "dataset":  "Maps (depot Pix2Pix)",
+    "direction":  "AtoB (photo a gauche, plan a droite)",
+    "taille_image":  [
+                         1200,
+                         600
+                     ],
+    "partitions":  {
+                       "seed":  42,
+                       "val_fraction":  0.1,
+                       "train":  987,
+                       "val":  109,
+                       "test":  1098
+                   },
+    "doublons":  {
+                     "methode":  "phash sur la photo",
+                     "seuil_distance":  4,
+                     "paires_proches":  [
+                                            [
+                                                "180.jpg",
+                                                "433.jpg"
+                                            ]
+                                        ]
+                 },
+    "masques_hsv":  {
+                        "blanc":  {
+                                      "s_max":  25,
+                                      "v_min":  250
+                                  },
+                        "couleur":  {
+                                        "h_min":  10,
+                                        "h_max":  30,
+                                        "s_min":  90,
+                                        "v_min":  180
+                                    },
+                        "fermeture":  [
+                                          5,
+                                          5
+                                      ],
+                        "ouverture":  [
+                                          3,
+                                          3
+                                      ]
+                    },
+    "annotation":  {
+                       "seed_tuiles":  7,
+                       "nombre_tuiles":  30,
+                       "source":  "partition val"
+                   },
+    "extracteur":  {
+                       "version":  "v1",
+                       "gele_le":  "2026-12-08",
+                       "remarque":  "Reglages HSV figes : ne plus les modifier avant l\u0027evaluation des cartes generees. Si changement : creer une version v2 et refaire les masques et les squelettes."
+                   },
+    "resultats_precision_30_tuiles":  {
+                                          "avec_route":  {
+                                                             "n":  28,
+                                                             "IoU":  0.9,
+                                                             "precision":  0.98,
+                                                             "rappel":  0.912,
+                                                             "F1":  0.931
+                                                         },
+                                          "sans_route":  {
+                                                             "n":  2,
+                                                             "IoU":  1.0,
+                                                             "precision":  1.0,
+                                                             "rappel":  1.0,
+                                                             "F1":  1.0
+                                                         },
+                                          "remarque":  "Fiabilite de l\u0027extracteur de masques (masques automatiques contre masques corriges), pas qualite des cartes generees."
+                                      },
+    "verification_doublons":  {
+                                  "methode":  "phash sur la photo (moitie gauche)",
+                                  "seuils_testes":  [
+                                                        4,
+                                                        8,
+                                                        12,
+                                                        16
+                                                    ],
+                                  "limite":  "Pas de geolocalisation : l\u0027independance geographique train/test n\u0027est pas verifiee. La validation est tiree au hasard dans le train.",
+                                  "resultats":  [
+                                                    {
+                                                        "seuil":  4,
+                                                        "partitions":  "train/train",
+                                                        "paires":  1
+                                                    },
+                                                    {
+                                                        "seuil":  4,
+                                                        "partitions":  "val/train",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  4,
+                                                        "partitions":  "test/train",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  4,
+                                                        "partitions":  "test/val",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  8,
+                                                        "partitions":  "train/train",
+                                                        "paires":  5
+                                                    },
+                                                    {
+                                                        "seuil":  8,
+                                                        "partitions":  "val/train",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  8,
+                                                        "partitions":  "test/train",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  8,
+                                                        "partitions":  "test/val",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  12,
+                                                        "partitions":  "train/train",
+                                                        "paires":  13
+                                                    },
+                                                    {
+                                                        "seuil":  12,
+                                                        "partitions":  "val/train",
+                                                        "paires":  1
+                                                    },
+                                                    {
+                                                        "seuil":  12,
+                                                        "partitions":  "test/train",
+                                                        "paires":  5
+                                                    },
+                                                    {
+                                                        "seuil":  12,
+                                                        "partitions":  "test/val",
+                                                        "paires":  0
+                                                    },
+                                                    {
+                                                        "seuil":  16,
+                                                        "partitions":  "train/train",
+                                                        "paires":  95
+                                                    },
+                                                    {
+                                                        "seuil":  16,
+                                                        "partitions":  "val/train",
+                                                        "paires":  17
+                                                    },
+                                                    {
+                                                        "seuil":  16,
+                                                        "partitions":  "test/train",
+                                                        "paires":  169
+                                                    },
+                                                    {
+                                                        "seuil":  16,
+                                                        "partitions":  "test/val",
+                                                        "paires":  16
+                                                    }
+                                                ]
+                              },
+    "annotation_independante":  {
+                                    "nombre_tuiles":  10,
+                                    "partition":  "val",
+                                    "methode":  "Traces manuels dans Photopea",
+                                    "assistance_IA":  "Reperage des routes et verification visuelle",
+                                    "IoU_auto":  0.654,
+                                    "precision_auto":  0.929,
+                                    "rappel_auto":  0.689,
+                                    "IoU_corrige_vs_indep":  0.767,
+                                    "limite":  "Echantillon cible, non entierement aveugle, largeur des traces approximative."
+                                }
 }

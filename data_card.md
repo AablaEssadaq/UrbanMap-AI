@@ -21,7 +21,7 @@ qui traduit des images aériennes en cartes routières.
   (https://github.com/junyanz/pytorch-CycleGAN-and-pix2pix). Les images viennent de Google Maps.
 - **Licence :** à vérifier. Les images sources viennent d'un service de cartographie commercial et leur
   licence de redistribution n'est pas claire pour nous. **Nous ne publions pas les images sources dans le dépôt GitHub.**
-  Le dépôt contient seulement le code, les listes de fichiers (noms des images) et les paramètres.
+  Pour la partie données, le dépôt contient le code, les listes de fichiers, les paramètres et les résultats chiffrés ; les plans et masques d’annotation restent sur Drive.
   Chaque personne doit télécharger le jeu de données depuis la source d'origine.
 - **Fichier utilisé :** `maps.tar.gz` (243 Mo). Ce fichier portait l'extension `.gz` mais c'était en réalité une
   archive `tar` non compressée : il s'extrait avec `tar -xf` (sans l'option `z`).
@@ -29,7 +29,7 @@ qui traduit des images aériennes en cartes routières.
 ## 3. Composition
 
 Le fichier d'origine contient deux dossiers : `train` (1096 images) et `val` (1098 images).
-Le `val` officiel est séparé du `train` officiel géographiquement.
+Le `val` officiel est une partition distincte du `train` officiel. Aucune coordonnée GPS n’est fournie ; leur indépendance géographique n’a pas pu être vérifiée.
 Chaque image contient la photo aérienne (moitié gauche) et le plan (moitié droite).
 
 ## 4. Partitions utilisées dans le projet
@@ -48,10 +48,19 @@ Chaque image contient la photo aérienne (moitié gauche) et le plan (moitié dr
 ## 5. Préparation des données
 
 1. **Extraction** de `maps.tar.gz`, vérification du sens (photo à gauche, plan à droite) et de l'alignement
-   (superposition de paires tirées au hasard : les routes du plan coïncident avec celles de la photo).
+   (superposition de quatre paires du train : les routes du plan coïncident avec celles de la photo). Deux paires de validation supplémentaires ont été vérifiées dans la cellule 8.8 du notebook. Au total, six paires ont été contrôlées visuellement, sans décalage notable.
 2. **Doublons :** empreinte perceptuelle (`phash`) de la photo de chaque image, seuil de distance 4.
    Une seule paire proche a été trouvée (`180.jpg` et `433.jpg`, dans le train). Les deux plans sont différents
-   (zones différentes), les deux images ont été conservées. Aucune paire proche entre deux partitions.
+   (zones différentes), les deux images ont été conservées. Aucune paire inter-partitions n’a été détectée aux seuils 4 et 8. L’audit complémentaire donne :
+
+   | Seuil pHash | train/train | val/train | test/train | test/val |
+   |---:|---:|---:|---:|---:|
+   | 4 | 1 | 0 | 0 | 0 |
+   | 8 | 5 | 0 | 0 | 0 |
+   | 12 | 13 | 1 | 5 | 0 |
+   | 16 | 95 | 17 | 169 | 16 |
+
+   Les cinq paires test/train au seuil 12 ont été affichées pour inspection. Une distance pHash faible indique une ressemblance visuelle, pas une preuve de chevauchement géographique ; les seuils plus larges donnent davantage de candidats. Ce contrôle ne permet pas d’exclure toutes les fuites spatiales. Détail : `verification_doublons_seuils.csv`. Les partitions restent inchangées.
 3. **Masques de routes** (routes en blanc, reste en noir), calculés sur le plan en espace HSV :
 
    | Élément | Réglage |
@@ -75,15 +84,39 @@ Chaque image contient la photo aérienne (moitié gauche) et le plan (moitié dr
   *N'est pas une route :* les bâtiments, les trottoirs et sentiers très fins ou en pointillé, les voies ferrées,
   les rives et les cours d'eau.
 
-**Fiabilité de l'extraction automatique** (masques automatiques contre masques manuels, 30 tuiles) :
+**Fidélité de l’extracteur HSV sur les cartes réelles (et non qualité du GAN).** Les 30 masques de référence ont été corrigés à partir du masque automatique ; ces scores peuvent donc être optimistes. Les résultats sont des moyennes par tuile.
 
-| | IoU | Précision | Rappel | F1 |
-|---|---|---|---|---|
-| Moyenne | 0,906 | 0,981 | 0,918 | 0,935 |
-| Écart-type | 0,196 | 0,027 | 0,195 | 0,156 |
+| Sous-ensemble | n | IoU | Précision | Rappel | F1 |
+|---|---:|---:|---:|---:|---:|
+| Avec route | 28 | 0,900 | 0,980 | 0,912 | 0,931 |
+| Sans route | 2 | 1,000 | 1,000 | 1,000 | 1,000 |
+| Global | 30 | 0,906 | 0,981 | 0,918 | 0,935 |
 
-Les deux tuiles sans aucune route comptent pour 1,0 (deux masques vides, donc d'accord).
-Le détail par tuile est dans `precision_extraction_30_tuiles.csv`.
+Les deux tuiles sans route (15_605 et 19_716) sont comptées à 1 lorsque les deux masques sont vides. Écart-type empirique sur les 28 tuiles avec route : 0,201 (IoU), 0,028 (précision), 0,201 (rappel), 0,161 (F1). Détail : `precision_extraction_30_tuiles.csv`.
+
+### 6.1. Contrôle complémentaire par tracé manuel sans masque HSV initial
+
+Les 10 tuiles proviennent uniquement de la validation : les 5 plus faibles selon l’audit initial (01, 05, 28, 29, 30) et 5 autres tuiles variées (03, 09, 12, 20, 25). Rihab a redessiné les routes dans Photopea à partir des plans seuls, sur un calque noir, sans utiliser le masque HSV comme calque de départ. Les tracés couvrent la largeur visible des routes et excluent les bâtiments, voies ferrées et sentiers gris fins. Les masques ont été exportés en PNG de 600 × 600 pixels. ChatGPT a aidé à identifier les routes et à vérifier visuellement les tracés ; les essais automatiques précédents n’ont pas été retenus. Il ne s’agit donc pas d’une annotation humaine totalement aveugle ni d’un échantillon aléatoire représentatif ; les anciens scores étaient connus et les largeurs restent approximatives.
+
+| Tuile | IoU auto | Précision auto | Rappel auto | IoU corrigé / indépendant |
+|---|---:|---:|---:|---:|
+| 01_1019 | 0.574 | 0.921 | 0.603 | 0.838 |
+| 05_15 | 0.626 | 0.957 | 0.644 | 0.763 |
+| 28_878 | 0.795 | 0.906 | 0.867 | 0.724 |
+| 29_921 | 0.349 | 0.910 | 0.361 | 0.542 |
+| 30_982 | 0.195 | 0.878 | 0.201 | 0.761 |
+| 03_1087 | 0.800 | 0.968 | 0.822 | 0.810 |
+| 09_378 | 0.831 | 0.953 | 0.867 | 0.825 |
+| 12_513 | 0.810 | 0.921 | 0.871 | 0.809 |
+| 20_719 | 0.750 | 0.929 | 0.796 | 0.775 |
+| 25_770 | 0.814 | 0.944 | 0.855 | 0.820 |
+| **Moyenne (10)** | **0,654** | **0,929** | **0,689** | **0,767** |
+
+Sur cet échantillon ciblé, la précision moyenne de 0,929 est supérieure au rappel de 0,689 : le seuil strict tend à manquer des pixels de route. Les tuiles 29_921 (rappel 0,361) et 30_982 (0,201) illustrent particulièrement cette limite. L’IoU moyen des masques initialement corrigés est de 0,767 contre 0,654 pour l’extracteur, soit un écart de 0,113 sur les mêmes 10 tuiles. Ces résultats ne mesurent pas la qualité des cartes générées et ne démontrent pas à eux seuls un biais d’annotation. Les valeurs affichées sont arrondies à trois décimales. Le CSV original `annotation_independante_resultats.csv` exporté par Colab contient le détail numérique ; les fichiers PNG restent sur Drive.
+
+### 6.2. Gel de l’extracteur
+
+La version **v1** a été enregistrée le **8 décembre 2026** dans `parametres_preparation.json`, avec les seuils HSV et les noyaux inchangés. Le choix privilégie la précision et tient compte de l’audit sur les cartes générées de validation décrit dans le rapport. Tous les modèles doivent utiliser les mêmes paramètres pour la comparaison finale ; aucun réglage sur le test. Toute modification ultérieure nécessite une version distincte et la régénération des références et des métriques concernées.
 
 ## 7. Usages prévus et non prévus
 
@@ -101,13 +134,12 @@ Le détail par tuile est dans `precision_extraction_30_tuiles.csv`.
 - Les masques par seuillage HSV ne sont pas parfaits. Les **routes grisâtres ou fines** sont souvent manquées
   (elles ne sont retrouvées qu'en petits points), car leur couleur est proche de celle du fond.
   Baisser le seuil du blanc ferait entrer les bâtiments clairs dans le masque.
-- Ce défaut touche les deux côtés de la comparaison : la même extraction sert à fabriquer les masques de
-  référence et à extraire les routes des cartes générées.
+- La même extraction est appliquée aux cartes réelles et générées, ce qui standardise le protocole mais ne supprime pas ses biais : les couleurs et les erreurs peuvent différer selon le modèle. Les masques HSV sont des pseudo-références, non une vérité terrain exhaustive.
 - Certaines images n'ont aucune route (par exemple de l'eau) : leur masque est vide. Il faut en tenir compte
   dans le calcul des métriques.
 - Les cartes sont des cartes stylisées, pas des annotations parfaites : le masque dépend des couleurs du fond de carte.
-- L'annotation manuelle part du masque automatique (on le corrige au lieu de tout redessiner),
-  ce qui peut influencer les annotateurs et rendre les scores un peu optimistes.
+- Les 30 annotations initiales partent du masque automatique. Le contrôle de 10 tracés manuels réduit cette dépendance, mais n’est pas totalement aveugle, cible en partie les cas difficiles et reste sensible à la largeur du pinceau et à l’assistance IA. Aucun accord inter-annotateurs indépendant n’a été mesuré.
+- Aucune géolocalisation disponible : l’indépendance géographique entre partitions n’est pas vérifiée ; la validation est issue du train officiel.
 - Les scores varient d'un annotateur à l'autre (selon le contenu des tuiles ou la façon d'annoter).
 - Les images couvrent des zones urbaines précises : le modèle peut mal généraliser à d'autres villes ou à d'autres styles de carte.
 - Le choix des tuiles dépend d'un tirage au hasard fait sur l'ordre des fichiers du disque :
@@ -129,7 +161,9 @@ python src/data/prepare_data.py duplicates --data-dir travail/urbanmap_data
 python src/data/prepare_data.py precision --tiles-dir travail/annotation_30
 ```
 
-Graines : 42 pour la partition train / validation, 7 pour le choix des tuiles.
+Pour reproduire les 30 tuiles, copier `splits/liste_30_tuiles.txt` dans le dossier de sortie avant la commande `tiles`. Pour l’audit complémentaire, suivre les cellules 8.1 à 8.7 du notebook `notebooks/UrbanMap_P1_Preparation_Donnees.ipynb`, en utilisant les annotations humaines sauvegardées sur Drive.
+
+Graines : 42 pour la partition train / validation, 7 pour le choix des 30 tuiles ; sous-ensemble de 10 tuiles fixé explicitement (pas de nouveau tirage aléatoire).
 Outils : Python, Pillow, NumPy, OpenCV, scikit-image, imagehash, pandas, Matplotlib (Google Colab).
 
 ## 10. Déclaration de code existant et d'outils d'IA
@@ -137,7 +171,7 @@ Outils : Python, Pillow, NumPy, OpenCV, scikit-image, imagehash, pandas, Matplot
 - Le dataset *Maps* et le dépôt Pix2Pix viennent de leurs auteurs d'origine (voir section 2).
 - Un outil d'IA générative (Claude, Anthropic) a été utilisé pour expliquer les étapes, aider à écrire et à
   corriger le code de préparation (`prepare_data.py`), et rédiger ce document. Le groupe a exécuté et vérifié
-  le code sur les données réelles, et a fait lui-même l'annotation manuelle des 30 tuiles.
+  le code sur les données réelles, et a fait lui-même l'annotation manuelle des 30 tuiles. ChatGPT a aussi aidé à la correction de la documentation et au repérage visuel des routes lors des 10 tracés réalisés manuellement par Rihab dans Photopea. Les masques automatiques proposés lors des essais n’ont pas été utilisés dans les résultats finaux.
 
 ## 11. Auteurs
 

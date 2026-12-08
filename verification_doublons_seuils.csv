@@ -1,0 +1,17 @@
+seuil,partitions,paires
+4,train/train,1
+4,val/train,0
+4,test/train,0
+4,test/val,0
+8,train/train,5
+8,val/train,0
+8,test/train,0
+8,test/val,0
+12,train/train,13
+12,val/train,1
+12,test/train,5
+12,test/val,0
+16,train/train,95
+16,val/train,17
+16,test/train,169
+16,test/val,16
