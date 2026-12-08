@@ -1,0 +1,4 @@
+Essai,Native,Entrée,Batch,Précision,VRAM Max (Mo),Temps/iter (s),Est. 200 ép. (h)
+calib_256_b1,600x600,256x256 (resize_and_crop),1,FP32,9157,0.107,5.87
+calib_512_resize_b1,600x600,512x512 (resize_and_crop),1,FP32,9213,0.319,17.51
+calib_512_crop_natif_b1,600x600,512x512 (crop),1,FP32,9493,0.351,19.25
