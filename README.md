@@ -10,7 +10,7 @@
 
 | Membre                  | Rôle & Responsabilités     | Livrables Principaux                                                                     |
 | :---------------------- | :------------------------- | :--------------------------------------------------------------------------------------- |
-| **Ajabboune Rihab**     | _Données & Masques_        | Partitions étanches, seuillage HSV, validation 30 tuiles, squelettes de référence        |
+| **Ajabboune Rihab**     | _Données & Masques_        | Partitions fixées, audit pHash, HSV v1, 30 + 10 tuiles, squelettes de référence        |
 | **Essadaq Aabla**       | _Modèle A, Baseline & Git_ | Méthode simple OpenCV, entraînement Modèle A (Pix2Pix standard), gestion du dépôt        |
 | **El montassir Fatima** | _Modèle B & Évaluation_    | Perte de contours Sobel $\mathcal{L}_{edge}$, métriques topologiques (IoU, F1, ruptures) |
 | **Bouchtioui Aya**      | _Modèle C & Synthèse_      | Perte de continuité $\mathcal{L}_{cont}$ (clDice), figures/schémas, données générées     |
@@ -41,7 +41,9 @@ UrbanMap-AI/
 ├── .gitignore                         # Fichiers exclus du versionnement Git
 ├── data_card.md                       # Fiche de données (Data Card officielle révisée)
 ├── parametres_preparation.json        # Traçabilité des hyperparamètres de préparation
-├── precision_extraction_30_tuiles.csv # Résultats d'annotation humaine (métrologie HSV)
+├── precision_extraction_30_tuiles.csv # Audit HSV sur 30 masques corrigés
+├── verification_doublons_seuils.csv  # Audit pHash à quatre seuils
+├── annotation_independante_resultats.csv # Audit sur 10 tracés manuels
 │
 ├── public/                            # Médias, schémas et illustrations du README
 │   └── schema_approches.png           # Diagramme d'ensemble des 4 approches
@@ -83,12 +85,12 @@ UrbanMap-AI/
 ## 📊 Données & Métrologie Préalable
 
 - **Jeu de données :** _Maps_ (UC Berkeley / dépôt Pix2Pix), composé de paires aériennes $\leftrightarrow$ cartes en $1200 \times 600$ (redimensionnées à $256 \times 256$).
-- **Éthique des données :** Conformément aux consignes officielles du projet, les images sources ne sont pas redistribuées dans ce dépôt en raison de leur licence d'origine. Seules les listes de noms de fichiers (`splits/`) sont versionnées.
-- **Validation du filtre de mesure HSV (30 tuiles annotées) :**  
-  Avant toute génération, le filtre automatique HSV a été rigoureusement étalonné sur un échantillon de 30 tuiles annotées à la main dans la validation :
-  - **Précision moyenne :** **98,1 %** (quasi-absence de faux positifs).
-  - **Rappel moyen :** **91,8 %** (limite documentée sur voies secondaires grisâtres $V < 250$).
-  - **F1-score moyen :** **93,5 %**.
+- **Éthique des données :** Conformément aux consignes officielles du projet, le jeu de données source complet n'est pas redistribué dans ce dépôt en raison de sa licence d'origine. Les plans et masques d’annotation restent sur Drive ; les listes de noms de fichiers (`splits/`), le code et les métriques sont versionnés. Les exemples d'images intégrés aux visualisations du notebook restent soumis aux droits de partage du jeu de données.
+- **Fidélité de l’extracteur HSV sur les cartes réelles (pas la qualité du GAN)** : sur 28 tuiles avec route, IoU 0,900, précision 0,980, rappel 0,912 et F1 0,931 ; sur 2 tuiles sans route, les scores valent 1,000 (deux masques vides). Les 30 masques ont été corrigés à partir de HSV, ce qui peut rendre les scores optimistes.
+- **Contrôle complémentaire (10 tuiles de validation)** : tracés manuels dans Photopea à partir des plans seuls, avec assistance IA au repérage. IoU automatique 0,654 ; précision 0,929 ; rappel 0,689 ; IoU des anciens masques corrigés face aux nouveaux tracés 0,767. Échantillon ciblé, non entièrement aveugle ; routes fines et crème souvent manquées.
+- **Audit des doublons** : aucune paire inter-partitions aux seuils pHash 4 et 8 ; 5 paires test/train au seuil 12 et 169 au seuil 16. Cela ne prouve pas l’indépendance géographique (GPS absent). Partitions inchangées (987/109/1098).
+- **Extracteur HSV v1** : paramètres inchangés, gel enregistré le 08/12/2026. Même version pour tous les modèles ; aucun réglage sur le test. Voir `data_card.md` et `parametres_preparation.json`.
+- **Notebook de préparation :** les résultats et les visualisations des cellules exécutées sont conservés conformément aux consignes pédagogiques.
 - **Reproductibilité des 30 tuiles :** pour retrouver exactement les mêmes tuiles annotées, copier `splits/liste_30_tuiles.txt` dans le dossier de sortie `annotation_30/` avant de lancer `python src/data/prepare_data.py tiles ...`.
 ---
 
@@ -138,4 +140,4 @@ L'entraînement sur GPU cloud (Kaggle P100 / T4) s'effectue directement via le n
 ## 📜 Déclarations d'Intégrité Académique
 
 - **Code existant repris :** L'architecture U-Net / PatchGAN de départ provient du dépôt officiel de Jun-Yan Zhu (_pytorch-CycleGAN-and-pix2pix_, licence BSD).
-- **Assistance IA :** Conformément au règlement de projet, l'assistance d'outils d'IA générative (Claude / ChatGPT / Antigravity) a été utilisée pour l'aide à la conception architecturale, la structuration du code et la relecture de la documentation. Toute la logique d'adaptation et d'expérimentation reste la contribution propre du groupe.
+- **Assistance IA :** Conformément au règlement de projet, l'assistance d'outils d'IA générative (Claude / ChatGPT / Antigravity) a été utilisée pour l'aide à la conception architecturale, la structuration du code et la relecture de la documentation. Pour les 10 tracés complémentaires, ChatGPT a aidé au repérage des routes et à la vérification visuelle ; Rihab a réalisé les tracés manuellement dans Photopea. Les essais de génération automatique de ces masques n’ont pas été retenus. Toute la logique d'adaptation et d'expérimentation reste la contribution propre du groupe.
