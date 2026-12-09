@@ -1,39 +1,39 @@
 # UrbanMap Gen : Traduction d'Images Aériennes en Cartes Routières
-
+ 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/License-Academic%20Use-green.svg)]()
-
+ 
 ---
-
+ 
 ## 👥 Équipe de Projet & Contributions
-
+ 
 | Membre                  | Rôle & Responsabilités     | Livrables Principaux                                                                     |
 | :---------------------- | :------------------------- | :--------------------------------------------------------------------------------------- |
 | **Ajabboune Rihab**     | _Données & Masques_        | Partitions fixées, audit pHash, HSV v1, 30 + 10 tuiles, squelettes de référence        |
 | **Essadaq Aabla**       | _Modèle A, Baseline & Git_ | Méthode simple OpenCV, entraînement Modèle A (Pix2Pix standard), gestion du dépôt        |
-| **El montassir Fatima** | _Modèle B & Évaluation_    | Perte de contours Sobel $\mathcal{L}_{edge}$, métriques topologiques (IoU, F1, ruptures) |
+| **El montassir Fatima** | _Modèle B & Évaluation_    | Perte de contours Sobel $\mathcal{L}_{edge}$ (modèle B), dossier `eval/` (IoU, F1, ruptures, connexions, bootstrap), tableau de comparaison |
 | **Bouchtioui Aya**      | _Modèle C & Synthèse_      | Perte de continuité $\mathcal{L}_{cont}$ (clDice), figures/schémas, données générées     |
-
+ 
 ---
-
+ 
 ## 📌 Problématique & Objectifs
-
+ 
 La traduction d'images aériennes en cartes stylisées via les réseaux antagonistes génératifs (GANs) produit souvent des résultats visuellement flatteurs, mais topologiquement défaillants pour les systèmes de guidage (GPS) :
-
+ 
 1. **Ruptures de voies :** coupures de quelques pixels isolant des quartiers entiers.
 2. **Hallucinations :** création de fausses routes inexistantes sur le terrain.
-
+ 
 ### Objectif scientifique
-
+ 
 Concevoir, entraîner depuis zéro et comparer **4 approches complémentaires** afin d'extraire un réseau routier cohérent, continu et sans routes inventées :
-
+ 
 ![Schéma des 4 approches scientifiques](public/schema_approches.png)
-
+ 
 ---
-
+ 
 ## 📁 Architecture du Dépôt
-
+ 
 ```text
 UrbanMap-AI/
 ├── README.md                          # Guide principal du projet
@@ -51,7 +51,9 @@ UrbanMap-AI/
 ├── notebooks/                         # Notebooks Jupyter exploratoires et interactifs
 │   ├── UrbanMap_P1_Preparation_Donnees.ipynb # Préparation des données, masquage HSV & métrologie (Rihab)
 │   ├── 02_exploration_baseline.ipynb  # Décomposition pas à pas de la méthode classique (Aabla)
-│   └── 02-entrainement-modele-a-kaggle.ipynb # Entraînement Modèle A (Pix2Pix standard) sur GPU Kaggle (Aabla)
+│   ├── 02-entrainement-modele-a-kaggle.ipynb # Entraînement Modèle A (Pix2Pix standard) sur GPU Kaggle (Aabla)
+│   ├── 03-entrainement-modele-b-kaggle.ipynb # Entraînement Modèle B (Pix2Pix + perte de contours) sur GPU Kaggle (Fatima)
+│   └── 04-inference-modele-a-resize-kaggle.ipynb # Cartes de A régénérées avec les mêmes options d'inférence que B (Fatima)
 │
 ├── splits/                            # Listes officielles des partitions (listes versionnées)
 │   ├── train.txt                      # 987 paires d'entraînement
@@ -64,6 +66,17 @@ UrbanMap-AI/
 │   │   └── prepare_data.py            # Partitions, masques HSV, squelettes, tuiles à annoter, précision
 │   ├── models/
 │   │   ├── baseline_classique.py      # Méthode simple sans apprentissage (OpenCV)
+│   │   └── pix2pix_edge_model.py      # Modèle B : Pix2Pix + perte de contours de Sobel (Fatima)
+│
+├── eval/                              # Évaluation des cartes générées (Fatima)
+│   ├── metrics.py                     # Extraction HSV, métriques de pixels et de réseau, bootstrap
+│   ├── evaluate.py                    # Métriques d'une méthode, image par image
+│   ├── select_lambda.py               # Choix de λ_e sur la validation (A contre B)
+│   ├── make_table.py                  # Tableau final, comparaisons appariées, exemples
+│   ├── check_masks.py                 # Planches de contrôle visuel de l'extraction des routes
+│   ├── tune_hsv.py                    # Contrôle des seuils HSV à 256×256 (validation seulement)
+│   ├── test_metrics.py                # Tests sur cartes synthétiques
+│   └── README.md                      # Définitions des métriques et mode d'emploi
 │
 ├── generated_data/                    # Dossier des données produites (Livrable officiel)
 │   ├── approche_classique/            # Sorties de la méthode sans IA (masques & squelettes)
@@ -74,16 +87,21 @@ UrbanMap-AI/
 │   │   ├── cartes/                    # 1 098 cartes de test synthétisées (256x256)
 │   │   ├── loss_log.txt               # Journal complet de convergence de l'entraînement
 │   │   └── README.md                  # Documentation et traçabilité du Modèle A
-│   ├── modele_b/                      # Sorties du Modèle B (+ perte contours)
+│   ├── modele_b/                      # Sorties du Modèle B (+ perte contours, λ_e = 10)
+│   │   ├── cartes/                    # 1 098 cartes de test synthétisées (256x256)
+│   │   ├── loss_log.txt               # Journal des pertes de l'entraînement
+│   │   ├── parametres_modele_b.json   # Réglages et durée d'entraînement
+│   │   └── README.md                  # Documentation et traçabilité du Modèle B
 │   └── modele_c/                      # Sorties du Modèle C (+ perte continuité)
 │
 └── docs/                              # Rapport scientifique (LaTeX), figures et schémas
+    └── section_evaluation.tex         # Section « Protocole d'évaluation » (Fatima)
 ```
-
+ 
 ---
-
+ 
 ## 📊 Données & Métrologie Préalable
-
+ 
 - **Jeu de données :** _Maps_ (UC Berkeley / dépôt Pix2Pix), composé de paires aériennes $\leftrightarrow$ cartes en $1200 \times 600$ (redimensionnées à $256 \times 256$).
 - **Éthique des données :** Conformément aux consignes officielles du projet, le jeu de données source complet n'est pas redistribué dans ce dépôt en raison de sa licence d'origine. Les plans et masques d’annotation restent sur Drive ; les listes de noms de fichiers (`splits/`), le code et les métriques sont versionnés. Les exemples d'images intégrés aux visualisations du notebook restent soumis aux droits de partage du jeu de données.
 - **Fidélité de l’extracteur HSV sur les cartes réelles (pas la qualité du GAN)** : sur 28 tuiles avec route, IoU 0,900, précision 0,980, rappel 0,912 et F1 0,931 ; sur 2 tuiles sans route, les scores valent 1,000 (deux masques vides). Les 30 masques ont été corrigés à partir de HSV, ce qui peut rendre les scores optimistes.
@@ -93,23 +111,23 @@ UrbanMap-AI/
 - **Notebook de préparation :** les résultats et les visualisations des cellules exécutées sont conservés conformément aux consignes pédagogiques.
 - **Reproductibilité des 30 tuiles :** pour retrouver exactement les mêmes tuiles annotées, copier `splits/liste_30_tuiles.txt` dans le dossier de sortie `annotation_30/` avant de lancer `python src/data/prepare_data.py tiles ...`.
 ---
-
+ 
 ## 🛠️ Installation & Démarrage
-
+ 
 ### 1. Cloner le dépôt et installer les dépendances
-
+ 
 ```bash
 git clone https://github.com/AablaEssadaq/UrbanMap-AI.git
 cd UrbanMap-AI
 pip install -r requirements.txt
 ```
-
+ 
 ### 2. Récupérer et placer les données (`urbanmap_data`)
-
+ 
 Conformément aux règles du projet, les images sources volumineuses (241 Mo) ne sont pas hébergées directement sur GitHub.
-
+ 
 Avant de lancer les scripts, vous devez placer le dossier des données à la racine du dépôt :
-
+ 
 1. Téléchargez l'archive des données préparées (`urbanmap_data.zip`) depuis le [Google Drive partagé du projet](https://drive.google.com/drive/folders/1xwm-xrbdOSVLGvBjvzmN62hiyONfbvsQ?usp=sharing) _(ou reconstituez-le via le script `src/data/prepare_data.py` depuis l'archive officielle Maps Pix2Pix)_.
 2. Extrayez l'archive à la racine du projet `UrbanMap-AI/` de manière à obtenir l'arborescence suivante :
    ```text
@@ -120,24 +138,63 @@ Avant de lancer les scripts, vous devez placer le dossier des données à la rac
        ├── test/        # 1 098 paires du test officiel
        └── splits/      # listes officielles (train.txt, val.txt, test.txt)
    ```
-
+ 
 ### 3. Exécuter la Baseline Classique (OpenCV)
-
+ 
 ```bash
 # Sur une seule image (pour tester et visualiser) :
 python src/models/baseline_classique.py --image "urbanmap_data/test/5.jpg" --save_vis "visu_5.png"
-
+ 
 # Sur l'ensemble du jeu de test (génère les 1 098 masques et squelettes) :
 python src/models/baseline_classique.py --input_dir "urbanmap_data/test" --output_dir "generated_data/approche_classique"
 ```
-
+ 
 ### 4. Entraîner le Modèle A (Pix2Pix standard depuis zéro)
 L'entraînement sur GPU cloud (Kaggle P100 / T4) s'effectue directement via le notebook :
 * `notebooks/02-entrainement-modele-a-kaggle.ipynb` : Clône le code officiel de Jun-Yan Zhu, gère l'entraînement 200 époques (`--model pix2pix --direction AtoB --netG unet_256 --norm batch`), l'inférence sur les 1 098 images de test et l'archivage automatique des poids.
-
+ 
+### 5. Entraîner le Modèle B (Pix2Pix + perte de contours)
+ 
+Le modèle B ajoute à la perte du générateur un terme de contours de Sobel : `L_G = L_GAN + 100·L1 + λ_e·L_edge`. Même réglages que A (200 époques, lot de 1, images 256×256, mêmes partitions) : seule la perte change.
+ 
+* `notebooks/03-entrainement-modele-b-kaggle.ipynb` : copie `src/models/pix2pix_edge_model.py` dans le dépôt Pix2Pix, entraîne avec `--model pix2pix_edge --lambda_edge 10` et génère les cartes de validation et de test.
+* Avec `--lambda_edge 0`, le modèle B est identique à A.
+* Pour comparer A, B et C sur les mêmes pixels, les cartes sont générées avec `--preprocess resize --load_size 256 --crop_size 256` (image entière redimensionnée, sans recadrage aléatoire). Les cartes de A pour l'évaluation sont régénérées avec `notebooks/04-inference-modele-a-resize-kaggle.ipynb`, sans réentraîner.
+ 
+### 6. Évaluer les modèles (dossier `eval/`)
+ 
+```bash
+pip install opencv-python scikit-image scipy pandas numpy
+ 
+# tests du code d'évaluation (cartes synthétiques)
+python eval/test_metrics.py
+ 
+# métriques d'une méthode (cartes_test contient les fichiers *_fake_B.png et *_real_B.png)
+python eval/evaluate.py --name modele_b --gt-dir <cartes_test> --pred-dir <cartes_test> \
+    --pred-kind maps --pred-suffix _fake_B.png --out-dir eval_out_test
+ 
+# tableau final avec intervalles de confiance à 95 % (bootstrap)
+python eval/make_table.py --out-dir eval_out_test --methodes modele_a modele_b --reference modele_a --principale f1
+# mêmes tableaux séparés selon la carte réelle : ajouter --avec-route puis --sans-route
+```
+ 
+Les définitions des métriques (F1 et IoU route, composantes du squelette, ruptures, faux raccordements, précision et rappel de connexion, fausses routes) sont dans `eval/README.md`. Le coefficient λ_e se règle uniquement sur la validation (`eval/select_lambda.py`) ; l'extracteur HSV v1 est le même pour toutes les méthodes.
+ 
+### Résultats sur la validation (109 images) : choix de λ_e
+ 
+| Modèle | F1 route | Différence avec A (IC 95 %) |
+| :----- | :------- | :-------------------------- |
+| A | 0,582 | n/a |
+| B, λ_e = 10 (retenu) | 0,610 | +0,028 [+0,010 ; +0,051] |
+| B, λ_e = 50 | 0,553 | −0,029 [−0,068 ; +0,011] |
+| B, λ_e = 100 | 0,587 | +0,005 [−0,032 ; +0,043] |
+ 
+Un seul entraînement par valeur de λ_e ; les valeurs plus petites (0,1 ; 1 ; 5) n'ont pas été testées faute de temps de calcul. Les résultats sur le test sont dans le rapport (`docs/`).
+ 
 ---
-
+ 
 ## 📜 Déclarations d'Intégrité Académique
-
+ 
 - **Code existant repris :** L'architecture U-Net / PatchGAN de départ provient du dépôt officiel de Jun-Yan Zhu (_pytorch-CycleGAN-and-pix2pix_, licence BSD).
-- **Assistance IA :** Conformément au règlement de projet, l'assistance d'outils d'IA générative (Claude / ChatGPT / Antigravity) a été utilisée pour l'aide à la conception architecturale, la structuration du code et la relecture de la documentation. Pour les 10 tracés complémentaires, ChatGPT a aidé au repérage des routes et à la vérification visuelle ; Rihab a réalisé les tracés manuellement dans Photopea. Les essais de génération automatique de ces masques n’ont pas été retenus. Toute la logique d'adaptation et d'expérimentation reste la contribution propre du groupe.
+- **Assistance IA :** Conformément au règlement de projet, l'assistance d'outils d'IA générative (Claude / ChatGPT / Antigravity) a été utilisée pour l'aide à la conception architecturale, la structuration du code et la relecture de la documentation. Pour les 10 tracés complémentaires, ChatGPT a aidé au repérage des routes et à la vérification visuelle ; Rihab a réalisé les tracés manuellement dans Photopea. Les essais de génération automatique de ces masques n’ont pas été retenus. Pour le modèle B et le dossier `eval/` (perte de Sobel, métriques, notebooks 03 et 04, section d'évaluation), Claude (Anthropic) a aidé à écrire et à tester le code ; Fatima El Montassir a lancé les entraînements et les évaluations et a choisi λ_e sur la validation. Toute la logique d'adaptation et d'expérimentation reste la contribution propre du groupe.
+ 
