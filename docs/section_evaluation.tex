@@ -1,0 +1,58 @@
+% Section "Protocole d'évaluation" (Fatima El montassir, Personne 3)
+% À insérer dans l'article. Les valeurs entre crochets [...] sont à remplir avec les résultats.
+
+\subsection{Protocole d'évaluation}
+
+\paragraph{Données et comparaison équitable.}
+Les quatre approches (méthode simple, modèles A, B et C) sont évaluées sur les mêmes 1\,098 images de test
+(le jeu de validation officiel de Pix2Pix, séparé géographiquement du train). Les modèles A, B et C
+partagent les mêmes partitions (987 images d'entraînement, 109 de validation), le même nombre
+d'itérations (200 époques, taille de lot 1), la même taille d'image ($256\times256$) et les mêmes réglages
+de base ; seule la perte ajoutée diffère. Les coefficients $\lambda_e$ (perte de contours) et $\lambda_c$
+(perte de continuité) sont réglés \emph{uniquement} sur la validation ; le test n'est jamais utilisé pour
+entraîner, régler un coefficient ou choisir un seuil. À l'inférence, toutes les cartes sont produites avec
+la même option (image entière redimensionnée en $256\times256$, sans recadrage aléatoire), afin que les
+quatre approches soient comparées sur les mêmes pixels.
+
+\paragraph{Extraction des routes.}
+Les routes d'une carte (réelle ou générée) sont extraites par un seuillage de couleur en HSV (routes
+blanches : $S\le25$, $V\ge250$ ; routes orange ou jaunes : $10\le H\le30$, $S\ge90$, $V\ge180$), suivi d'une
+fermeture $5\times5$ et d'une ouverture $3\times3$. Le même seuillage est appliqué à la carte réelle
+(référence) et à la prédiction. Appliqués aux cartes réduites à $256\times256$, ces seuils retrouvent les
+masques calculés en pleine résolution avec un $F_1$ de 0{,}988 sur la validation. Cette extraction ne
+détecte que les routes de couleur blanche franche ou orange : certaines routes de teinte crème ne sont
+pas détectées, ni dans la référence ni dans les prédictions. [\emph{Mentionner ici la proportion d'images
+sans route de référence : 13 sur 109 en validation.}]
+
+\paragraph{Métriques.}
+Soit $P$ le masque de routes prédit et $R$ le masque de référence.
+\begin{itemize}
+  \item \textbf{Niveau pixel} : $\mathrm{IoU}=|P\cap R|/|P\cup R|$, précision $|P\cap R|/|P|$, rappel
+        $|P\cap R|/|R|$ et $F_1$ (moyenne harmonique de la précision et du rappel). La métrique principale
+        est le $F_1$ route [\emph{à confirmer avec l'encadrante}].
+  \item \textbf{Niveau réseau} : on calcule les squelettes $S_P$ et $S_R$ des masques (algorithme de
+        \texttt{scikit-image}) ; les composantes de moins de 10 pixels sont ignorées. Avec une tolérance
+        $\rho=3$ pixels :
+        \begin{itemize}
+          \item le \emph{nombre de composantes connexes} de chaque squelette (voisinage 8) ;
+          \item le \emph{nombre de ruptures} : une route de référence couverte par $k\ge2$ composantes
+                distinctes du squelette prédit compte $k-1$ ruptures ; le \emph{taux de ruptures} est ce
+                nombre pour 1\,000 pixels de squelette de référence ;
+          \item la \emph{précision de connexion} (part de $S_P$ à moins de $\rho$ pixels de $S_R$) et le
+                \emph{rappel de connexion} (part de $S_R$ à moins de $\rho$ pixels de $S_P$) ;
+          \item la \emph{longueur de fausses routes} : nombre de pixels de $S_P$ à plus de $\rho$ pixels de
+                tout pixel de $S_R$.
+        \end{itemize}
+\end{itemize}
+Les métriques sont calculées par image puis moyennées sur le jeu de test.
+
+\paragraph{Incertitude.}
+Pour la métrique principale, l'intervalle de confiance à 95\,\% est obtenu par bootstrap percentile :
+10\,000 rééchantillonnages des images de test avec remise (graine fixée). Pour comparer deux méthodes, nous
+utilisons un bootstrap \emph{apparié} (mêmes images tirées pour les deux méthodes) sur la différence des
+métriques : une différence est considérée comme non due au hasard de l'échantillon si l'intervalle à 95\,\%
+de cette différence exclut 0.
+
+\paragraph{Choix de $\lambda_e$.}
+Nous avons entraîné le modèle B pour $\lambda_e\in\{[\dots]\}$ et comparé les résultats sur la validation
+(tableau~[\dots]). La valeur retenue est $\lambda_e=[\dots]$.
