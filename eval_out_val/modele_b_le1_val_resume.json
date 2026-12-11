@@ -1,0 +1,32 @@
+{
+  "methode": "modele_b_le1_val",
+  "n_images": 109,
+  "n_manquantes": 0,
+  "taille": 256,
+  "rho": 3.0,
+  "min_component": 10,
+  "hsv": {
+    "s_max_blanc": 25,
+    "v_min_blanc": 250,
+    "h_min": 10,
+    "h_max": 30,
+    "s_min_coul": 90,
+    "v_min_coul": 180,
+    "kernel_fermeture": 5,
+    "kernel_ouverture": 3
+  },
+  "moyennes": {
+    "iou": 0.47770516560916215,
+    "precision": 0.641490350611346,
+    "rappel": 0.6319342163009971,
+    "f1": 0.6014710173347871,
+    "cc_pred": 5.385321100917431,
+    "cc_ref": 2.6422018348623855,
+    "ruptures": 2.669724770642202,
+    "taux_ruptures": 2.0155158322117415,
+    "faux_raccordements": 0.8532110091743119,
+    "prec_connexion": 0.7692124497883555,
+    "rappel_connexion": 0.7277445145628262,
+    "fausses_routes_px": 179.06422018348624
+  }
+}

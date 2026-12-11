@@ -1,0 +1,32 @@
+{
+  "methode": "modele_b_le5_val",
+  "n_images": 109,
+  "n_manquantes": 0,
+  "taille": 256,
+  "rho": 3.0,
+  "min_component": 10,
+  "hsv": {
+    "s_max_blanc": 25,
+    "v_min_blanc": 250,
+    "h_min": 10,
+    "h_max": 30,
+    "s_min_coul": 90,
+    "v_min_coul": 180,
+    "kernel_fermeture": 5,
+    "kernel_ouverture": 3
+  },
+  "moyennes": {
+    "iou": 0.46926837995782134,
+    "precision": 0.6331124702880548,
+    "rappel": 0.614567170182493,
+    "f1": 0.5917735035525694,
+    "cc_pred": 4.724770642201835,
+    "cc_ref": 2.6422018348623855,
+    "ruptures": 2.330275229357798,
+    "taux_ruptures": 1.8789601166095509,
+    "faux_raccordements": 0.8348623853211009,
+    "prec_connexion": 0.7749114964580802,
+    "rappel_connexion": 0.706004228636098,
+    "fausses_routes_px": 153.77064220183487
+  }
+}

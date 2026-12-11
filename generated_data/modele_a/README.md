@@ -36,6 +36,8 @@ Le **Modèle A** constitue la référence générative sans amélioration (*base
 | Élément | Description | Format & Résolution | Nombre de fichiers |
 | :--- | :--- | :---: | :---: |
 | `cartes/` | Cartes routières synthétisées par le Modèle A sur le jeu de test | PNG ($256 \times 256$) | 1 098 fichiers |
+| `cartes_val/` | Cartes routières synthétisées par le Modèle A sur la validation | PNG ($256 \times 256$) | 109 fichiers |
+| `calibration_gpu_modele_a.csv` | Mesures VRAM et temps/itération ($256^2$ vs $512^2$) sur GPU Kaggle | CSV | 1 fichier |
 | `loss_log.txt` | Journal complet d'entraînement (historique numérique des pertes) | Texte brut | 1 fichier |
 
 Chaque carte générée correspond exactement à l'identifiant de la photo aérienne correspondante du jeu de test (ex. `5_fake_B.png` correspond à `urbanmap_data/test/5.jpg`).

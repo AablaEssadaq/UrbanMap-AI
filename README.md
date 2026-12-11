@@ -49,11 +49,15 @@ UrbanMap-AI/
 │   └── schema_approches.png           # Diagramme d'ensemble des 4 approches
 │
 ├── notebooks/                         # Notebooks Jupyter exploratoires et interactifs
-│   ├── UrbanMap_P1_Preparation_Donnees.ipynb # Préparation des données, masquage HSV & métrologie (Rihab)
+│   ├── 01-UrbanMap_P1_Preparation_Donnees.ipynb # Préparation des données, masquage HSV & métrologie (Rihab)
 │   ├── 02_exploration_baseline.ipynb  # Décomposition pas à pas de la méthode classique (Aabla)
-│   ├── 02-entrainement-modele-a-kaggle.ipynb # Entraînement Modèle A (Pix2Pix standard) sur GPU Kaggle (Aabla)
-│   ├── 03-entrainement-modele-b-kaggle.ipynb # Entraînement Modèle B (Pix2Pix + perte de contours) sur GPU Kaggle (Fatima)
-│   └── 04-inference-modele-a-resize-kaggle.ipynb # Cartes de A régénérées avec les mêmes options d'inférence que B (Fatima)
+│   ├── 02-entrainement-modele-a-kaggle.ipynb # Calibration 256/512, Modèle A & audit val sur GPU Kaggle (Aabla)
+│   ├── 03-entrainement-modele-b-kaggle.ipynb # Modèle B template (Pix2Pix + perte de contours) (Fatima)
+│   ├── 03-modele-b-lambda-1-kaggle.ipynb  # Run Modèle B avec λ_e = 1 (Aabla)
+│   ├── 03-modele-b-lambda-5-kaggle.ipynb  # Run Modèle B avec λ_e = 5 (Aabla)
+│   ├── 03-modele-b-lambda-10-kaggle.ipynb # Run Modèle B avec λ_e = 10 retenu (Fatima)
+│   ├── 04-inference-modele-a-resize-kaggle.ipynb # Cartes de A régénérées avec les mêmes options d'inférence que B (Fatima)
+│   └── 05-unet-segmentation-directe-kaggle.ipynb # Référence de segmentation directe U-Net (Aabla)
 │
 ├── splits/                            # Listes officielles des partitions (listes versionnées)
 │   ├── train.txt                      # 987 paires d'entraînement
@@ -78,6 +82,12 @@ UrbanMap-AI/
 │   ├── test_metrics.py                # Tests sur cartes synthétiques
 │   └── README.md                      # Définitions des métriques et mode d'emploi
 │
+├── eval_out_val/                      # Métriques de validation pour l'ablation λ_e ∈ {1, 5}
+│   ├── modele_b_le1_val_par_image.csv
+│   ├── modele_b_le1_val_resume.json
+│   ├── modele_b_le5_val_par_image.csv
+│   └── modele_b_le5_val_resume.json
+│
 ├── generated_data/                    # Dossier des données produites (Livrable officiel)
 │   ├── approche_classique/            # Sorties de la méthode sans IA (masques & squelettes)
 │   │   ├── masques/                   # 1 098 masques test extraits
@@ -85,13 +95,22 @@ UrbanMap-AI/
 │   │   └── README.md                  # Documentation et analyse critique de la baseline
 │   ├── modele_a/                      # Sorties du Modèle A (Pix2Pix standard)
 │   │   ├── cartes/                    # 1 098 cartes de test synthétisées (256x256)
+│   │   ├── cartes_val/                # 109 cartes de validation générées
+│   │   ├── calibration_gpu_modele_a.csv # Calibration GPU 256×256 vs 512×512
 │   │   ├── loss_log.txt               # Journal complet de convergence de l'entraînement
 │   │   └── README.md                  # Documentation et traçabilité du Modèle A
 │   ├── modele_b/                      # Sorties du Modèle B (+ perte contours, λ_e = 10)
 │   │   ├── cartes/                    # 1 098 cartes de test synthétisées (256x256)
+│   │   ├── poid 1/                    # Cartes val & logs pour λ_e = 1
+│   │   ├── poid 5/                    # Cartes val & logs pour λ_e = 5
 │   │   ├── loss_log.txt               # Journal des pertes de l'entraînement
 │   │   ├── parametres_modele_b.json   # Réglages et durée d'entraînement
 │   │   └── README.md                  # Documentation et traçabilité du Modèle B
+│   ├── u-net segmentation/            # Sorties du U-Net de segmentation directe
+│   │   ├── masques_val/               # 109 masques prédits sur validation
+│   │   ├── masques_test/              # 1 098 masques prédits sur test
+│   │   ├── courbe_unet_direct.png     # Courbe d'entraînement et validation
+│   │   └── parametres_unet_direct.json # Réglages, temps GPU et métriques finales
 │   └── modele_c/                      # Sorties du Modèle C (+ perte continuité)
 │
 └── docs/                              # Rapport scientifique (LaTeX), figures et schémas
@@ -151,7 +170,7 @@ python src/models/baseline_classique.py --input_dir "urbanmap_data/test" --outpu
  
 ### 4. Entraîner le Modèle A (Pix2Pix standard depuis zéro)
 L'entraînement sur GPU cloud (Kaggle P100 / T4) s'effectue directement via le notebook :
-* `notebooks/02-entrainement-modele-a-kaggle.ipynb` : Clône le code officiel de Jun-Yan Zhu, gère l'entraînement 200 époques (`--model pix2pix --direction AtoB --netG unet_256 --norm batch`), l'inférence sur les 1 098 images de test et l'archivage automatique des poids.
+* `notebooks/02-entrainement-modele-a-kaggle.ipynb` : inclut la **calibration GPU (`256×256` en `5,87 h` contre `17,5–19,25 h` en `512×512`)** justifiant le choix de `256×256` (`generated_data/modele_a/calibration_gpu_modele_a.csv`), l'entraînement 200 époques (`--model pix2pix --direction AtoB --netG unet_256 --norm batch`), l'inférence sur `val` (`cartes_val/`) et `test` (`cartes/`), et l'audit HSV préliminaire.
  
 ### 5. Entraîner le Modèle B (Pix2Pix + perte de contours)
  
@@ -185,11 +204,20 @@ Les définitions des métriques (F1 et IoU route, composantes du squelette, rupt
 | Modèle | F1 route | Différence avec A (IC 95 %) |
 | :----- | :------- | :-------------------------- |
 | A | 0,582 | n/a |
-| B, λ_e = 10 (retenu) | 0,610 | +0,028 [+0,010 ; +0,051] |
+| B, λ_e = 1 | 0,601 | +0,019 *(IC 95 % F1 : [0,550 ; 0,650])* |
+| B, λ_e = 5 | 0,592 | +0,010 *(IC 95 % F1 : [0,539 ; 0,641])* |
+| **B, λ_e = 10 (retenu)** | **0,610** | **+0,028 [+0,010 ; +0,051]** |
 | B, λ_e = 50 | 0,553 | −0,029 [−0,068 ; +0,011] |
 | B, λ_e = 100 | 0,587 | +0,005 [−0,032 ; +0,043] |
  
-Un seul entraînement par valeur de λ_e ; les valeurs plus petites (0,1 ; 1 ; 5) n'ont pas été testées faute de temps de calcul. Les résultats sur le test sont dans le rapport (`docs/`).
+Un seul entraînement par valeur de λ_e ; λ_e = 10 reste le meilleur compromis sur l'ensemble de la grille `{1, 5, 10, 50, 100}`. Les résultats sur le test sont dans le rapport (`docs/`).
+
+### 7. Référence de segmentation directe : U-Net (`256×256`)
+
+Conformément aux remarques d'encadrement, un modèle de segmentation supervisée directe (**photo aérienne $\rightarrow$ masque binaire**, sans discriminateur GAN) a été entraîné depuis zéro via `notebooks/05-unet-segmentation-directe-kaggle.ipynb` (U-Net 31,04 M de paramètres, perte `0,5 BCE + 0,5 Dice`, 80 époques, batch size 8, `94,48 min` sur T4) :
+* **Validation (`109` images, seuil `0,5`) :** F1 global = `0,799` (AVEC routes `96` : `IoU = 0,676 | F1 = 0,792` ; SANS route `13` : `0,846`).
+* **Test (`1 098` images) :** F1 global = `0,754` (AVEC routes `1 083` : `IoU = 0,627 | F1 = 0,756` ; SANS route `15` : `0,600`).
+* Sorties archivées dans `generated_data/u-net segmentation/`.
  
 ---
  
