@@ -1,0 +1,40 @@
+{
+  "run": "urbanmap_modele_c_lc1",
+  "date": "2026-12-11T21:06:03",
+  "seed": 42,
+  "val_fraction": 0.1,
+  "smoke_test": false,
+  "n_epochs": 100,
+  "n_epochs_decay": 100,
+  "batch_size": 1,
+  "lr": 0.0002,
+  "beta1": 0.5,
+  "lambda_l1": 100.0,
+  "lambda_sobel": 0.0,
+  "lambda_cldice": 1.0,
+  "eval_checkpoint": "latest",
+  "n_iter_skeleton": 5,
+  "inference_eval_mode": false,
+  "amp": true,
+  "partition_train": 987,
+  "partition_val": 109,
+  "partition_test": 1098,
+  "meilleur": {
+    "f1": 0.5732895537161731,
+    "epoque": 195,
+    "iou": 0.4462279567073502
+  },
+  "seuils_hsv_geles": {
+    "s_max_blanc": 25,
+    "v_min_blanc": 250,
+    "h_min": 10,
+    "h_max": 30,
+    "s_min_coul": 90,
+    "v_min_coul": 180,
+    "kernel_fermeture": 5,
+    "kernel_ouverture": 3
+  },
+  "commit_pix2pix": "2a7afba2895d52556dd5dfe07e8555ef657ced6f",
+  "torch": "2.11.0+cu130",
+  "device": "cuda"
+}
