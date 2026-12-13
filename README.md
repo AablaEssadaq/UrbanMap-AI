@@ -57,7 +57,9 @@ UrbanMap-AI/
 │   ├── 03-modele-b-lambda-5-kaggle.ipynb  # Run Modèle B avec λ_e = 5 (Aabla)
 │   ├── 03-modele-b-lambda-10-kaggle.ipynb # Run Modèle B avec λ_e = 10 retenu (Fatima)
 │   ├── 04-inference-modele-a-resize-kaggle.ipynb # Cartes de A régénérées avec les mêmes options d'inférence que B (Fatima)
-│   └── 05-unet-segmentation-directe-kaggle.ipynb # Référence de segmentation directe U-Net (Aabla)
+│   ├── 04-entrainement-modele-c-kaggle.ipynb # Modèle C template (Pix2Pix + soft-clDice différentiable)
+│   ├── 05-unet-segmentation-directe-kaggle.ipynb # Référence de segmentation directe U-Net (Aabla)
+│   └── 06-entrainement-modele-c-lambda-{0.1,1,5,10}.ipynb # Runs d'ablation du Modèle C (λ_c ∈ {0,1; 1; 5; 10})
 │
 ├── splits/                            # Listes officielles des partitions (listes versionnées)
 │   ├── train.txt                      # 987 paires d'entraînement
@@ -109,9 +111,12 @@ UrbanMap-AI/
 │   ├── u-net segmentation/            # Sorties du U-Net de segmentation directe
 │   │   ├── masques_val/               # 109 masques prédits sur validation
 │   │   ├── masques_test/              # 1 098 masques prédits sur test
+│   │   ├── squelettes_test/           # 1 098 squelettes test extraits
 │   │   ├── courbe_unet_direct.png     # Courbe d'entraînement et validation
 │   │   └── parametres_unet_direct.json # Réglages, temps GPU et métriques finales
-│   └── modele_c/                      # Sorties du Modèle C (+ perte continuité)
+│   └── modele_c/                      # Sorties du Modèle C (+ perte continuité soft-clDice)
+│       ├── poids_0.1/, poids_1.0/, poids_5.0/ # Ablation sur validation (109 cartes val + métriques)
+│       └── poids_10/                  # Meilleur Modèle C (λ_c = 10) : cartes_val, cartes_test, masques & squelettes
 │
 └── docs/                              # Rapport scientifique (LaTeX), figures et schémas
     └── section_evaluation.tex         # Section « Protocole d'évaluation » (Fatima)
@@ -218,6 +223,33 @@ Conformément aux remarques d'encadrement, un modèle de segmentation supervisé
 * **Validation (`109` images, seuil `0,5`) :** F1 global = `0,799` (AVEC routes `96` : `IoU = 0,676 | F1 = 0,792` ; SANS route `13` : `0,846`).
 * **Test (`1 098` images) :** F1 global = `0,754` (AVEC routes `1 083` : `IoU = 0,627 | F1 = 0,756` ; SANS route `15` : `0,600`).
 * Sorties archivées dans `generated_data/u-net segmentation/`.
+
+### 8. Modèle C (`soft-clDice` différentiable) & Comparaison Finale des 5 Approches
+
+Le Modèle C étend le Modèle A ($\lambda_e = 0$) avec une perte de continuité topologique différentiable (`1 - soft_clDice`) calculée sur des probabilités de route douces (sigmoïdes sur les seuils HSV v1, squelettisation morphologique en croix à 5 itérations en `float32`), sous le même protocole exact (`987/109/1 098`, 200 époques, inférence `train()`, seuils HSV v1 figés).
+
+#### Calibration sur la validation (109 images) : choix de $\lambda_c$
+
+| Modèle (`val`, 109 tuiles) | F1 [IC 95 %] | IoU | Ruptures / 1 000 px | Rappel conn. | Faux (px) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| A (référence) | `0,582` `[0,533 ; 0,630]` | `0,454` | `2,31` | `0,716` | `157` |
+| B ($\lambda_e = 10$) | `0,610` `[0,562 ; 0,655]` | `0,481` | `2,62` | `0,747` | **`153`** |
+| C ($\lambda_c = 0,1$) | `0,599` `[0,550 ; 0,646]` | `0,472` | **`1,52`** | `0,728` | `170` |
+| C ($\lambda_c = 1,0$) | `0,570` `[0,520 ; 0,618]` | `0,445` | `2,18` | `0,740` | `172` |
+| C ($\lambda_c = 5,0$) | `0,640` `[0,600 ; 0,682]` | `0,508` | `1,87` | `0,782` | `164` |
+| **C ($\lambda_c = 10,0$, retenu)** | **`0,648`** `[0,607 ; 0,689]` | **`0,516`** | `1,82` | **`0,783`** | `159` |
+
+#### Résultats finaux unifiés sur le jeu de test (1 098 images)
+
+| Méthode | F1 [IC 95 %] | IoU | Ruptures / 1 000 px | Rappel conn. | Préc. conn. | Composantes | Faux (px) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Classique (OpenCV)** | `0,113` `[0,104 ; 0,122]` | `0,069` | `1,86` | `0,122` | `0,249` | `11,43` | `492` |
+| **A (Pix2Pix)** | `0,635` `[0,625 ; 0,645]` | `0,484` | `2,39` | `0,785` | `0,865` | `~6,7` | `161` |
+| **B ($\lambda_e=10$, Sobel)** | `0,643` `[0,633 ; 0,653]` | `0,493` | `2,32` | `0,792` | `0,868` | `~6,7` | `154` |
+| **C ($\lambda_c=10$, soft-clDice)** | `0,670` `[0,660 ; 0,679]` | `0,522` | `1,87` | `0,815` | `0,880` | `5,61` | `145` |
+| **U-Net direct (seg.)** | **`0,754`** `[0,744 ; 0,763]` | **`0,626`** | **`0,68`** | **`0,883`** | **`0,927`** | **`3,37`** | **`90`** |
+
+*(Référence : `2,74` composantes connexes en moyenne par tuile. Sur `test`, le Modèle C gagne `+0,036` F1 sur A et `+0,027` sur B, tout en réduisant significativement les ruptures à `1,87`.)*
  
 ---
  
