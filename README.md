@@ -250,6 +250,15 @@ Le Modèle C étend le Modèle A ($\lambda_e = 0$) avec une perte de continuité
 | **U-Net direct (seg.)** | **`0,754`** `[0,744 ; 0,763]` | **`0,626`** | **`0,68`** | **`0,883`** | **`0,927`** | **`3,37`** | **`90`** |
 
 *(Référence : `2,74` composantes connexes en moyenne par tuile. Sur `test`, le Modèle C gagne `+0,036` F1 sur A et `+0,027` sur B, tout en réduisant significativement les ruptures à `1,87`.)*
+
+#### Robustesse multi-graines sur `test` (3 seeds : `42`, `0` et `123`)
+
+| Modèle (`3 seeds`) | F1 ($\mu \pm \sigma$) | IoU ($\mu \pm \sigma$) | Ruptures / 1 000 px | Rappel conn. | Faux (px) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **A (Pix2Pix)** | `0,633 ± 0,002` | `0,484 ± 0,001` | `2,64 ± 0,24` | `0,781 ± 0,004` | `150 ± 10` |
+| **B ($\lambda_e=10$)** | `0,643 ± 0,003` | `0,495 ± 0,003` | `2,33 ± 0,08` | `0,790 ± 0,002` | `155 ± 7` |
+| **C ($\lambda_c=10$)** | **`0,667 ± 0,002`** | **`0,520 ± 0,002`** | **`1,77 ± 0,11`** | **`0,815 ± 0,005`** | **`143 ± 4`** |
+| **U-Net direct** | **`0,756 ± 0,002`** | **`0,630 ± 0,003`** | **`0,66 ± 0,03`** | **`0,887 ± 0,004`** | **`95 ± 4`** |
  
 ---
  
