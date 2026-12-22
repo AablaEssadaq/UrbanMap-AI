@@ -1,0 +1,16 @@
+{
+  "modele": "U-Net segmentation directe",
+  "seed": 123,
+  "params_M": 31.04,
+  "resolution": 256,
+  "epochs": 80,
+  "batch_size": 8,
+  "duree_minutes": 109.57,
+  "vram_max_mo": 4454.8,
+  "seuil_val_retenu": 0.5,
+  "val_f1_global": 0.7953,
+  "val_f1_avec_routes": 0.778,
+  "test_f1_global": 0.7561,
+  "test_f1_avec_routes": 0.7582,
+  "test_iou_avec_routes": 0.6297
+}
