@@ -1,0 +1,9 @@
+================ Training Loss (Sat Dec 19 19:03:37 2026) ================
+[Rank 0] (epoch: 1, iters: 25, time: 0.104, data: 0.206) , G_GAN: 0.896, G_L1: 19.083, D_real: 2.142, D_fake: 0.184
+
+[Rank 0] (epoch: 1, iters: 50, time: 0.103, data: 0.002) , G_GAN: 1.182, G_L1: 6.205, D_real: 0.508, D_fake: 0.889
+
+[Rank 0] (epoch: 1, iters: 75, time: 0.104, data: 0.002) , G_GAN: 1.311, G_L1: 8.196, D_real: 1.882, D_fake: 0.067
+
+[Rank 0] (epoch: 1, iters: 100, time: 0.105, data: 0.003) , G_GAN: 1.980, G_L1: 8.577, D_real: 0.114, D_fake: 0.820
+
