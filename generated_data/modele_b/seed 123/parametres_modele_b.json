@@ -1,0 +1,16 @@
+{
+  "modele": "B",
+  "run": "urbanmap_modele_b_le10_s123",
+  "lambda_edge": 10.0,
+  "lambda_L1": 100,
+  "n_epochs": 100,
+  "n_epochs_decay": 100,
+  "batch_size": 1,
+  "netG": "unet_256",
+  "seed_partitions": 42,
+  "seed_entrainement": 123,
+  "infer_flags": "--preprocess resize --load_size 256 --crop_size 256",
+  "duree_minutes": 238.3,
+  "commit_depot_pix2pix": "2a7afba2895d52556dd5dfe07e8555ef657ced6f",
+  "smoke_test": false
+}
