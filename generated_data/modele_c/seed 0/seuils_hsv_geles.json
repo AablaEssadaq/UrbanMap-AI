@@ -1,0 +1,13 @@
+{
+  "seuils": {
+    "s_max_blanc": 25,
+    "v_min_blanc": 250,
+    "h_min": 10,
+    "h_max": 30,
+    "s_min_coul": 90,
+    "v_min_coul": 180,
+    "kernel_fermeture": 5,
+    "kernel_ouverture": 3
+  },
+  "source": "HSV_PAR_DEFAUT (eval/metrics.py v1)"
+}
